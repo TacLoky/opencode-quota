@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 type Command = { id: string; title: string; run: () => void };
 type Definition = {
-  i18n: { en: Record<string, string> };
+  i18n: { en: Record<string, string>; zh: Record<string, string> };
   setup: (ctx: unknown) => (() => void) | void;
 };
 
@@ -138,6 +138,22 @@ describe("GUI bundle (dist/gui-experimental.cjs)", () => {
     );
     for (const [key, word] of Object.entries(definition.i18n.en)) {
       expect([key, typeof word]).toEqual([key, "string"]);
+    }
+  });
+
+  it("includes a complete Simplified Chinese (zh) localization matching en keys and placeholders", async () => {
+    const { definition } = await loadGui();
+    const enKeys = Object.keys(definition.i18n.en).sort();
+    const zhKeys = Object.keys(definition.i18n.zh).sort();
+    expect(zhKeys).toEqual(enKeys);
+
+    const placeholders = (text: string) =>
+      [...text.matchAll(/\{\{([^}]+)\}\}/g)].map((match) => match[1]).sort();
+
+    for (const key of enKeys) {
+      const zhWord = definition.i18n.zh[key];
+      expect([key, typeof zhWord, zhWord.trim().length > 0]).toEqual([key, "string", true]);
+      expect([key, placeholders(zhWord)]).toEqual([key, placeholders(definition.i18n.en[key])]);
     }
   });
 

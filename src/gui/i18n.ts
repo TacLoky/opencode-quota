@@ -482,3 +482,4 @@ export const en = {
 } as const;
 
 export type GuiWord = keyof typeof en;
+export { zh } from "./i18n-zh.js";
